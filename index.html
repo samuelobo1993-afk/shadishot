@@ -410,21 +410,25 @@
           <a href="#" target="_blank" rel="noopener"><span>Facebook</span><span>Shadishot</span></a>
         </div>
       </div>
-      <form onsubmit="event.preventDefault(); this.querySelector('.form-note').textContent='Thanks — this is a static demo form. Connect it to email or a form service to go live.';">
+      <form id="quoteForm" name="quote-request" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="quote-request">
+        <p style="position:absolute;left:-9999px;">
+          <label>Don't fill this out: <input name="bot-field"></label>
+        </p>
         <div class="form-row">
           <div>
             <label>Name</label>
-            <input type="text" placeholder="Your name" required>
+            <input type="text" name="name" placeholder="Your name" required>
           </div>
           <div>
             <label>Email</label>
-            <input type="email" placeholder="you@email.com" required>
+            <input type="email" name="email" placeholder="you@email.com" required>
           </div>
         </div>
         <div class="form-row">
           <div>
             <label>Service Type</label>
-            <select>
+            <select name="service">
               <option>Portrait Session</option>
               <option>Wedding / Event</option>
               <option>Product / Brand Shoot</option>
@@ -433,12 +437,12 @@
           </div>
           <div>
             <label>Location</label>
-            <input type="text" placeholder="e.g. Calabar" >
+            <input type="text" name="location" placeholder="e.g. Calabar" >
           </div>
         </div>
         <div>
           <label>Message</label>
-          <textarea placeholder="Tell me a bit about what you need..."></textarea>
+          <textarea name="message" placeholder="Tell me a bit about what you need..."></textarea>
         </div>
         <button type="submit" class="submit-btn">Submit Request</button>
         <div class="form-note">I'll respond within 24 hours.</div>
@@ -459,6 +463,31 @@
 </footer>
 
 <script>
+  const quoteForm = document.getElementById('quoteForm');
+  quoteForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const note = quoteForm.querySelector('.form-note');
+    const btn = quoteForm.querySelector('.submit-btn');
+    btn.disabled = true;
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(quoteForm)).toString(),
+      });
+      if (response.ok) {
+        quoteForm.reset();
+        note.textContent = "Thanks — your request has been sent. I'll respond within 24 hours.";
+      } else {
+        note.textContent = 'Something went wrong sending your request. Please try again or email directly.';
+      }
+    } catch (err) {
+      note.textContent = 'Something went wrong sending your request. Please try again or email directly.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   const filterBtns = document.querySelectorAll('.filter-btn');
   const items = document.querySelectorAll('.work-item');
   filterBtns.forEach(btn=>{
